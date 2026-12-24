@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freedoom Phase 1 • Dwasm</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;align-items:center;background:#0a1424;color:#fff3d5;font:600 clamp(10px,2vw,14px) monospace;overflow:hidden;user-select:none;touch-action:none}
+main{position:relative;width:100%;min-height:0;flex:1;display:grid;place-items:center}
+canvas{position:absolute;width:100%;height:100%;object-fit:contain;outline:none}
+#status{position:absolute;text-align:center;background:#102945;padding:1em;max-width:95%}
+footer{padding:.45em;text-align:center}
+nav{display:none}
+a{color:#ffdc89}
+@media(pointer:coarse),(max-width:500px){
+ nav{display:flex;gap:1vw;width:100%;padding:1vw;justify-content:center}
+ button{flex:1;height:clamp(30px,14vh,60px);border:1px solid #acddff;border-radius:5px;background:#274a71;color:white;font:bold clamp(12px,4vw,20px) monospace;touch-action:none}
+ button:last-child{background:#a23923}
+ button:active{background:#4b7c9a}
+ footer span{display:none}
+}
+</style>
+<main><canvas id="canvas" width="800" height="450" tabindex="0" aria-label="Freedoom"></canvas><div id="status" role="status">Loading Freedoom…</div></main>
+<nav aria-label="Controls"><button data-key="ArrowLeft" aria-label="Turn left">↶</button><button data-key="ArrowUp" aria-label="Move forward">↑</button><button data-key="ArrowDown" aria-label="Move back">↓</button><button data-key="ArrowRight" aria-label="Turn right">↷</button><button data-key="Space">Use</button><button data-key="ControlLeft">Fire</button></nav>
+<footer><span>WASD or arrows · Ctrl or click to fire · Space to use · Esc to quit · </span><a href="credits.html" target="_blank" rel="noopener">Credits and licences</a></footer>
+<script src="play.js"></script>
+</html>
