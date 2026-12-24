@@ -20,6 +20,7 @@ python3 -m http.server 4320 --bind 127.0.0.1
 - `desktop.js`: desktop shortcuts and their windows.
 - `style.css`: everything visual. Sizes use `cqw`, so the scene scales as one piece.
 - `assets/`: portrait, project previews and the share image.
+- `thaw-and-till/`: demo site for a fictional Edmonton yard and snow crew, served at `/thaw-and-till/`. Add `?season=summer` or `?season=winter` to choose the season; otherwise it follows the date in Edmonton.
 - `game/`: Freedoom running on Dwasm, with licences and source code.
 
 The quote form sends nothing by itself. It prepares a message that opens in the visitor's email app or can be copied.
