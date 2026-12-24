@@ -174,14 +174,34 @@ function show(i){
  list.children[i].setAttribute('aria-current','page')
  pages[i].scrollTop=0
  screenBox.classList.toggle('inner',i!==0)
- $('.pager b').textContent='0'+(i+1)+' / 08'
+ $('.pager b').textContent='0'+(i+1)+' / 0'+pages.length
  $('.pager b').setAttribute('aria-label',pages[i].dataset.name)
- $('#next').innerHTML=i===7?'↑ Home':i?pages[i+1].dataset.name+' →':'<span>↓</span> Scroll to explore'
+ labelNext()
 }
+// A page with data-more keeps the button on "scroll" until its end is in view.
+function labelNext(){
+ const page=pages[index]
+ $('#next').innerHTML=page.dataset.more&&canScroll(1)?'↓ '+page.dataset.more:
+  index===pages.length-1?'↑ Home':index?pages[index+1].dataset.name+' →':'<span>↓</span> Scroll to explore'
+}
+function scrollPage(amount){
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+ pages[index].scrollBy({top:pages[index].clientHeight*amount,behavior:calm?'auto':'smooth'})
+}
+for(const page of pages){
+ if(!page.dataset.more)continue
+ page.addEventListener('scroll',labelNext,{passive:true})
+ new ResizeObserver(labelNext).observe(page)
+}
+const pageNamed=name=>pages.findIndex(page=>page.dataset.name===name)
 show(0)
 $('#home').onclick=()=>show(0)
-$('#prev').onclick=()=>show((index+7)%8)
-$('#forward').onclick=$('#next').onclick=()=>show((index+1)%8)
+$('#prev').onclick=()=>show((index+pages.length-1)%pages.length)
+$('#forward').onclick=()=>show((index+1)%pages.length)
+$('#next').onclick=()=>{
+ if(pages[index].dataset.more&&canScroll(1))scrollPage(.85)
+ else $('#forward').click()
+}
 document.addEventListener('keydown',e=>{
  if(!$('#shade').hidden)return
  if(angle && e.key==='Escape'){rotateTo(0);return}
@@ -191,11 +211,17 @@ document.addEventListener('keydown',e=>{
   else if(['ArrowDown','ArrowUp'].includes(e.key)){
    e.preventDefault()
    const j=[...list.children].indexOf(document.activeElement)
-   list.children[(j+(e.key==='ArrowDown'?1:7))%8].focus()
+   list.children[(j+(e.key==='ArrowDown'?1:pages.length-1))%pages.length].focus()
   }else if(e.key==="Tab"){toggle(false);menu.focus()}
   return
  }
- const target={ArrowDown:index+1,ArrowRight:index+1,PageDown:index+1,ArrowUp:index-1,ArrowLeft:index-1,PageUp:index-1,Home:0,End:7}[e.key]
+ const dir={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key]
+ if(dir&&canScroll(dir)){
+  e.preventDefault()
+  scrollPage(dir*(e.key.startsWith('Page')?.85:.45))
+  return
+ }
+ const target={ArrowDown:index+1,ArrowRight:index+1,PageDown:index+1,ArrowUp:index-1,ArrowLeft:index-1,PageUp:index-1,Home:0,End:pages.length-1}[e.key]
  if(target!==undefined){e.preventDefault();show(target)}
 })
 function canScroll(dir){
@@ -203,17 +229,18 @@ function canScroll(dir){
  const p=pages[index]
  return dir>0?p.scrollTop+p.clientHeight<p.scrollHeight-1:p.scrollTop>1
 }
-let last=0,total=0,locked=false
+// One wheel gesture either scrolls the page or changes screen, never both.
+let last=0,total=0,gesture=''
 window.addEventListener('wheel',e=>{
  if(!$('#shade').hidden||Math.abs(angle)>=90||e.ctrlKey||!list.hidden||!e.deltaY)return
  const now=performance.now()
- if(now-last>160){total=0;locked=false}
+ if(now-last>160){total=0;gesture=''}
  last=now
- if(locked){e.preventDefault();return}
- if(canScroll(e.deltaY)&&pages[index].contains(e.target))return
+ if(gesture!=='turn'&&canScroll(e.deltaY)&&pages[index].contains(e.target)){gesture='scroll';return}
  e.preventDefault()
+ if(gesture)return
  total+=e.deltaY*(e.deltaMode?30:1)
- if(Math.abs(total)>=35){locked=true;show(index+Math.sign(total))}
+ if(Math.abs(total)>=35){gesture='turn';show(index+Math.sign(total))}
 },{passive:false})
 let start,scrollable
 window.addEventListener('touchstart',e=>{

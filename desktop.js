@@ -31,9 +31,10 @@ function openApp(id,title,origin,draft=false){
  const target=isFolder?'folder':id
  for(const child of $('#contents').children)child.hidden=child.id!==target
  if(isFolder){
-  const section=pages[id==='projects'?3:2].cloneNode(true)
+  const section=pages[pageNamed(id==='projects'?'Projects':'How I work')].cloneNode(true)
   section.hidden=false
   $('#folder').replaceChildren(section)
+  watchFilms(section)
  }
  $('#draft').hidden=!draft
  $('#compose').hidden=draft
@@ -84,7 +85,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#compose').onclick=()=>{
  closeApp()
- show(7)
+ show(pageNamed('Contact'))
  $('#brief select').focus()
 }
 $('#copy').onclick=async()=>{
@@ -131,7 +132,7 @@ for(const [id,label,svg] of shortcuts){
  icon.onlostpointercapture=()=>{action=null;icon.classList.remove('moving')}
  icon.onclick=e=>{
   if(moved&&e.detail){e.preventDefault();return}
-  if(id==='estimate'){show(6);$('#leads').focus()}
+  if(id==='estimate'){show(pageNamed('Potential revenue'));$('#leads').focus()}
   else if(id!=='pdf')openApp(id,label,icon)
  }
 }
